@@ -1,40 +1,19 @@
 import { Engine } from "@babylonjs/core";
 import createStartScene from "./createStartScene";
-import {createCharacterController} from "./createCharacterController";
-import createRunScene from "./createRunScene";
-import { gui } from "./gui";
-import { setupCollisions } from "./collisions";
-import type { SceneData } from "./interfaces";
-//import { ShowInspector } from "@babylonjs/inspector";
-import './main.css';
+import { createWinterGui } from "./gui";
 
-const CanvasName = "renderCanvas";
-
-let canvas = document.createElement("canvas");
-canvas.id = CanvasName;
-canvas.width = 800;   // Set internal resolution
-canvas.height = 400;
-
-canvas.classList.add("background-canvas");
-document.body.style.display = "flex";
-document.body.style.justifyContent = "center"; // Horizontal centering
-document.body.style.alignItems = "center";     // Vertical centering
-document.body.style.minHeight = "100vh";       // Use full viewport height
-document.body.style.margin = "0"; 
-document.body.appendChild(canvas);
-
-let eng = new Engine(canvas, true, {}, true);
-
-async function main() {
-    const startScene = await createStartScene(eng);
-    createCharacterController(startScene);
-    setupCollisions(startScene);
-    gui(startScene);
-    createRunScene(startScene);
-
-  eng.runRenderLoop(() => {
-    startScene.scene.render();
-  });
+const canvas = document.querySelector<HTMLCanvasElement>("#renderCanvas");
+if (!canvas) {
+  throw new Error("The winter scene canvas could not be found.");
 }
 
-void main();
+const engine = new Engine(canvas, true);
+const winter = createStartScene(engine);
+createWinterGui(winter);
+
+engine.runRenderLoop(() => winter.scene.render());
+window.addEventListener("resize", () => engine.resize());
+window.addEventListener("pagehide", () => {
+  winter.scene.dispose();
+  engine.dispose();
+});

@@ -1,170 +1,198 @@
-import type { SceneData } from "./interfaces";
+import { Color3, Color4 } from "@babylonjs/core";
 import {
-  Button,
   AdvancedDynamicTexture,
-  TextBlock,
-  Grid,
+  Button,
+  Control,
   Rectangle,
+  Slider,
+  TextBlock,
 } from "@babylonjs/gui/2D";
+import type { WinterScene } from "./interfaces";
 
-var text1!: TextBlock; // modified by setText(newtext: string, index: number)
-var text2!: TextBlock; // modified by setText(newtext: string, index: number)
-var text3!: TextBlock; // modified by setText(newtext: string, index: number)
-var text4!: TextBlock; // modified by setText(newtext: string, index: number)
-var heading1!: TextBlock;
+const themes = [
+  { name: "Pine", sky: "#9fc7dfff", snow: "#edf5f6", forest: "#315b4a", accent: "#b9d99b" },
+  { name: "Berry", sky: "#d7b8ccff", snow: "#f6eaf0", forest: "#70415e", accent: "#f2b8d2" },
+  { name: "Frost", sky: "#8eb9d0ff", snow: "#deedf4", forest: "#375c75", accent: "#a9deef" },
+];
 
-function createSceneButton(
-  name: string,
-  index: string,
-  x: string,
-  y: string,
-) {
-  var button: Button = Button.CreateSimpleButton(name, index);
-  button.left = x;
-  button.top = y;
-  button.width = "180px";
-  button.height = "35px";
-  button.color = "white";
-  button.cornerRadius = 20;
-  button.background = "green";
+function createText(text: string, size: number, color: string) {
+  const block = new TextBlock();
+  block.text = text;
+  block.color = color;
+  block.fontSize = size;
+  block.fontFamily = "Arial";
+  block.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_CENTER;
+  block.textVerticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+  return block;
+}
 
-  button.onPointerClickObservable.add(function () {
-    console.log("click event");
-    let toggle: string =
-      button.textBlock!.text == "clicked" ? "Click me!" : "clicked";
-    button.textBlock!.text = toggle;
-    console.log(toggle);
+function createButton(label: string) {
+  const button = Button.CreateSimpleButton(label, label);
+  button.width = "84%";
+  button.height = "44px";
+  button.color = "#f4f8fa";
+  button.background = "#263b49";
+  button.thickness = 1;
+  button.cornerRadius = 12;
+  button.fontSize = 13;
+  button.fontFamily = "Arial";
+  button.hoverCursor = "pointer";
+  button.onPointerEnterObservable.add(() => {
+    button.thickness = 2;
+  });
+  button.onPointerOutObservable.add(() => {
+    button.thickness = 1;
   });
   return button;
 }
 
-function createTextBlock(
-  name: string,
-  index: string,
-  left: string,
-  top: string,
-) {
-  let text: TextBlock = new TextBlock(name, index);
-  text.text = index;
-  text.color = "white";
-  text.fontSize = 24;
-  text.left = left;
-  text.top = top;
-  text.width = "200px";
-  text.height = "46px";
-  text.fontFamily = "Verdana";
-  text.textWrapping = true;
-  text.highlightColor = "red";
-  text.horizontalAlignment = TextBlock.HORIZONTAL_ALIGNMENT_CENTER;
-  text.verticalAlignment = TextBlock.VERTICAL_ALIGNMENT_CENTER;
-  // event handling
-  text.onPointerEnterObservable.add(function () {
-    text.isHighlighted = true;
+export function createWinterGui(winter: WinterScene): void {
+  const { scene, groundMaterial, forestMaterial } = winter;
+  const ui = AdvancedDynamicTexture.CreateFullscreenUI("winter-settings", true, scene);
+
+  const heading = createText("WINTER SETTINGS", 30, "#ffffff");
+  heading.width = "440px";
+  heading.height = "48px";
+  heading.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+  heading.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+  heading.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+  heading.left = "42px";
+  heading.top = "38px";
+  ui.addControl(heading);
+
+  const caption = createText("A quiet forest, made for a little exploring.", 15, "#f3f8fa");
+  caption.width = "440px";
+  caption.height = "30px";
+  caption.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+  caption.verticalAlignment = Control.VERTICAL_ALIGNMENT_TOP;
+  caption.textHorizontalAlignment = Control.HORIZONTAL_ALIGNMENT_LEFT;
+  caption.left = "42px";
+  caption.top = "88px";
+  ui.addControl(caption);
+
+  const panel = new Rectangle("settings-panel");
+  panel.width = "340px";
+  panel.height = "382px";
+  panel.cornerRadius = 20;
+  panel.thickness = 1;
+  panel.color = "#ffffff55";
+  panel.background = "#142532dd";
+  panel.horizontalAlignment = Control.HORIZONTAL_ALIGNMENT_RIGHT;
+  panel.verticalAlignment = Control.VERTICAL_ALIGNMENT_CENTER;
+  panel.left = "-32px";
+  ui.addControl(panel);
+
+  const panelTitle = createText("SOUND & APPEARANCE", 13, "#c8d8df");
+  panelTitle.width = "90%";
+  panelTitle.height = "30px";
+  panelTitle.top = "-155px";
+  panel.addControl(panelTitle);
+
+  const volumeLabel = createText("VOLUME  65%", 13, "#f4f8fa");
+  volumeLabel.width = "84%";
+  volumeLabel.height = "24px";
+  volumeLabel.top = "-105px";
+  panel.addControl(volumeLabel);
+
+  const audio = new Audio("./assets/Sound/Christmas.mp3");
+  audio.loop = true;
+  audio.volume = 0.65;
+
+  const volumeSlider = new Slider("music-volume");
+  volumeSlider.minimum = 0;
+  volumeSlider.maximum = 100;
+  volumeSlider.value = 65;
+  volumeSlider.width = "84%";
+  volumeSlider.height = "20px";
+  volumeSlider.top = "-70px";
+  volumeSlider.color = "#b9d99b";
+  volumeSlider.background = "#ffffff45";
+  volumeSlider.thumbColor = "#f4f8fa";
+  volumeSlider.onValueChangedObservable.add((value) => {
+    const percentage = Math.round(value);
+    audio.volume = percentage / 100;
+    volumeLabel.text = `VOLUME  ${percentage}%`;
   });
-  text.onPointerOutObservable.add(function () {
-    text.isHighlighted = false;
+  panel.addControl(volumeSlider);
+
+  const musicStatus = createText("Music is paused.", 12, "#c8d8df");
+  musicStatus.width = "90%";
+  musicStatus.height = "24px";
+  musicStatus.top = "30px";
+  panel.addControl(musicStatus);
+
+  const musicButton = createButton("PLAY MUSIC");
+  musicButton.top = "-8px";
+  panel.addControl(musicButton);
+  musicButton.onPointerClickObservable.add(() => {
+    if (!audio.paused) {
+      audio.pause();
+      musicButton.textBlock!.text = "PLAY MUSIC";
+      musicStatus.text = "Music is paused.";
+      return;
+    }
+
+    void audio.play().then(() => {
+      musicButton.textBlock!.text = "PAUSE MUSIC";
+      musicStatus.text = "Holiday music is playing.";
+    }).catch(() => {
+      musicStatus.text = "Could not play music. Try again.";
+    });
   });
-  return text;
-}
+  audio.addEventListener("error", () => {
+    musicStatus.text = "Could not load the holiday music.";
+  });
+  audio.addEventListener("pause", () => {
+    musicButton.textBlock!.text = "PLAY MUSIC";
+  });
 
-export function gui(sceneData: SceneData): void {
-  // add a button
-  //https://doc.babylonjs.com/typedoc/modules/BABYLON.GUI  // GUI API
-  const scene = sceneData.scene;
-  let advancedTexture: AdvancedDynamicTexture =
-    AdvancedDynamicTexture.CreateFullscreenUI("myUI", true, scene);
-  let button1: Button = createSceneButton(
-    "button1",
-    "Click Me!",
-    "0px",
-    "0px",
-  );
+  const themeStatus = createText("SCENE THEME  ·  PINE", 12, "#c8d8df");
+  themeStatus.width = "90%";
+  themeStatus.height = "24px";
+  themeStatus.top = "82px";
+  panel.addControl(themeStatus);
 
-  //add text block
-  heading1 = createTextBlock("heading1", "Hello World", "1px", "1px");
-  text1 = createTextBlock("text1", "Debug", "1px", "1px");
-  text2 = createTextBlock("text2", "Debug", "1px", "1px");
-  text3 = createTextBlock("text3", "Debug", "1px", "1px");
-  text4 = createTextBlock("text4", "Debug", "1px", "1px");
+  const themeButton = createButton("CHANGE THEME");
+  themeButton.top = "112px";
+  panel.addControl(themeButton);
+  let themeIndex = 0;
+  themeButton.onPointerClickObservable.add(() => {
+    themeIndex = (themeIndex + 1) % themes.length;
+    const theme = themes[themeIndex]!;
+    scene.clearColor = Color4.FromHexString(theme.sky);
+    groundMaterial.diffuseColor = Color3.FromHexString(theme.snow);
+    forestMaterial.diffuseColor = Color3.FromHexString(theme.forest);
+    themeStatus.text = `SCENE THEME  ·  ${theme.name.toUpperCase()}`;
+    volumeSlider.color = theme.accent;
+    themeButton.color = theme.accent;
+    musicButton.color = theme.accent;
+  });
 
+  const homeButton = createButton("BACK TO WORLDS");
+  homeButton.top = "164px";
+  panel.addControl(homeButton);
+  homeButton.onPointerClickObservable.add(() => {
+    window.location.assign("../../");
+  });
 
-  //https://doc.babylonjs.com/features/featuresDeepDive/gui/gui#grid
-  // Create a grid, Pointer will then only apply to the grid and not the whole screen.
-
-  const grid = new Grid();
-  grid.addColumnDefinition(100, true);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(0.25);
-  grid.addColumnDefinition(100, true);
-  grid.addRowDefinition(50, true);
-  grid.addRowDefinition(50, true);
-
-  // This rect will be on first row and second column
-  const rect1 = new Rectangle();
-  rect1.background = "#76d56e88"; //rgba
-  rect1.thickness = 0;
-  rect1.addControl(heading1); // rect is a container which can contain other controls
-  const rect2 = new Rectangle();
-  rect2.background = "#60955b88";
-  rect2.thickness = 0;
-  rect2.addControl(button1);
-  const rect3 = new Rectangle();
-  rect3.background = "#76d56e88";
-  rect3.thickness = 0;
-  //empty rect
-  const rect4 = new Rectangle();
-  rect4.background = "#60955b88";
-  rect4.thickness = 0;
-  //empty rect
-  const rect5 = new Rectangle();
-  rect5.background = "#76d56e88";
-  rect5.thickness = 0;
-  rect5.addControl(text1);
-  const rect6 = new Rectangle();
-  rect6.background = "#60955b88";
-  rect6.thickness = 0;
-  rect6.addControl(text2);
-  const rect7 = new Rectangle();
-  rect7.background = "#76d56e88";
-  rect7.thickness = 0;
-  rect7.addControl(text3);
-  const rect8 = new Rectangle();
-  rect8.background = "#60955b88";
-  rect8.thickness = 0;
-  rect8.addControl(text4);
-
-  grid.addControl(rect1, 0, 1);
-  grid.addControl(rect2, 0, 2);
-  grid.addControl(rect3, 0, 3);
-  grid.addControl(rect4, 0, 4);
-  grid.addControl(rect5, 1, 1);
-  grid.addControl(rect6, 1, 2);
-  grid.addControl(rect7, 1, 3);
-  grid.addControl(rect8, 1, 4);
-
-  advancedTexture.addControl(grid);
-
-scene.registerBeforeRender(() => {});
-}
-
-export function setText(newtext: string, index: number) {
-  switch (index) {
-    case 1:
-      text1.text = newtext;
-      break;
-    case 2:
-      text2.text = newtext;
-      break;
-    case 3:
-      text3.text = newtext;
-      break;
-    case 4:
-      text4.text = newtext;
-      break;
-
-    default:
-    // code block
-  }
+  const resizeLayout = () => {
+    const compact = window.innerWidth < 760;
+    panel.width = compact ? "90%" : "340px";
+    panel.horizontalAlignment = compact
+      ? Control.HORIZONTAL_ALIGNMENT_CENTER
+      : Control.HORIZONTAL_ALIGNMENT_RIGHT;
+    panel.verticalAlignment = compact
+      ? Control.VERTICAL_ALIGNMENT_BOTTOM
+      : Control.VERTICAL_ALIGNMENT_CENTER;
+    panel.left = compact ? "0px" : "-32px";
+    panel.top = compact ? "-16px" : "0px";
+    heading.left = compact ? "24px" : "42px";
+    heading.width = compact ? "90%" : "440px";
+    heading.top = compact ? "24px" : "38px";
+    caption.left = compact ? "24px" : "42px";
+    caption.width = compact ? "90%" : "440px";
+    caption.top = compact ? "72px" : "88px";
+  };
+  resizeLayout();
+  window.addEventListener("resize", resizeLayout);
 }
