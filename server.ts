@@ -20,10 +20,10 @@ Bun.serve({
   port: PORT,
   async fetch(req) {
     const url = new URL(req.url);
-    let path = url.pathname;
+    let path = url.pathname.replaceAll("%20", " ");
 
     if (path === "/") {
-        path = "/projects/testcard1/index.html";
+        path = "/MainPage/index.html";
     } else if (path.endsWith("/")) {
         // Serve index.html for directory requests
         path = path + "index.html";

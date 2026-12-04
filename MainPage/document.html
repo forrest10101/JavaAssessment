@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="theme-color" content="#17201e">
+		<meta name="description" content="Design and technical documentation for Scenario 5: Circuit Club, a Babylon.js kart racing scene with alpine and neon city circuits.">
+		<title>Scenario 5 Documentation | Circuit Club</title>
+		<style>
+			@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+			:root {
+				color-scheme: dark;
+				font-family: "Manrope", sans-serif;
+				font-synthesis: none;
+				text-rendering: optimizeLegibility;
+				-webkit-font-smoothing: antialiased;
+				--ink: #f3f2f7;
+				--muted: #a5a9c0;
+				--paper: #080b17;
+				--surface: rgba(15, 19, 37, 0.76);
+				--white: rgba(255, 255, 255, 0.025);
+				--accent: #f6a9c8;
+				--orange: #ffc078;
+				--line: rgba(226, 231, 248, 0.16);
+				--code: #0b0e1a;
+			}
+
+			* { box-sizing: border-box; }
+			html { scroll-behavior: smooth; }
+			body {
+				margin: 0;
+				background:
+					radial-gradient(ellipse at 68% 48%, rgba(35, 44, 91, 0.3), transparent 56%),
+					radial-gradient(circle at 12% 13%, rgba(255, 255, 255, 0.07) 0 1px, transparent 1.6px),
+					var(--paper);
+				color: var(--ink);
+			}
+			a { color: inherit; }
+			.topbar {
+				display: flex;
+				min-height: 58px;
+				align-items: center;
+				justify-content: space-between;
+				gap: 20px;
+				padding: 0 6vw;
+				border-bottom: 1px solid var(--line);
+				background: rgba(8, 11, 23, 0.7);
+				color: var(--ink);
+				font: 10px "DM Mono", monospace;
+				letter-spacing: .08em;
+				text-transform: uppercase;
+			}
+			.topbar a { text-decoration: none; }
+			.topbar a:hover { color: var(--accent); }
+			.masthead {
+				position: relative;
+				overflow: hidden;
+				padding: clamp(52px, 9vw, 112px) 8vw 68px;
+				background: transparent;
+				color: var(--ink);
+			}
+			.kicker, .section-index, .meta-label, .code-label, .footer-note {
+				font-family: "DM Mono", monospace;
+				letter-spacing: .12em;
+				text-transform: uppercase;
+			}
+			.kicker { margin: 0 0 24px; color: var(--accent); font-size: 11px; }
+			h1 { max-width: 840px; margin: 0; font-size: clamp(52px, 7.5vw, 98px); font-weight: 600; line-height: .98; letter-spacing: -.085em; }
+			h1 span { color: var(--accent); }
+			.dek { max-width: 620px; margin: 25px 0 0; color: var(--muted); font-size: 16px; line-height: 1.7; }
+			.mast-meta { display: flex; flex-wrap: wrap; gap: 28px; margin-top: 40px; }
+			.meta-label { display: block; margin-bottom: 7px; color: var(--muted); font-size: 9px; }
+			.meta-value { font-size: 12px; font-weight: 700; }
+			.layout { display: grid; width: min(1120px, 88vw); grid-template-columns: 190px minmax(0, 1fr); gap: clamp(38px, 7vw, 90px); margin: 0 auto; padding: 58px 0 84px; }
+			.toc { position: sticky; top: 24px; align-self: start; padding-top: 5px; }
+			.toc-title { margin: 0 0 16px; color: var(--muted); font: 10px "DM Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }
+			.toc ol { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+			.toc a { color: var(--muted); font-size: 12px; text-decoration: none; }
+			.toc a:hover { color: var(--accent); }
+			article { min-width: 0; }
+			.doc-section { padding: 0 0 40px; margin: 0 0 40px; border-bottom: 1px solid var(--line); scroll-margin-top: 24px; }
+			.section-index { margin: 0 0 10px; color: var(--accent); font-size: 10px; }
+			h2 { margin: 0 0 18px; font-size: clamp(25px, 3vw, 34px); font-weight: 700; line-height: 1.15; }
+			h3 { margin: 27px 0 9px; font-size: 17px; }
+			p { max-width: 760px; margin: 0 0 14px; color: #c1c4d2; font-size: 14px; line-height: 1.8; }
+			.lead { color: var(--ink); font-size: 16px; }
+			.track-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 25px; }
+			.track { min-height: 170px; padding: 19px 20px 17px; border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 11px; background: var(--surface); }
+			.track:nth-child(2) { border-top-color: #9bd9e8; }
+			.track-tag { margin: 0 0 10px; color: var(--muted); font: 9px "DM Mono", monospace; letter-spacing: .16em; text-transform: uppercase; }
+			.track h3 { margin: 0 0 8px; font-size: 17px; }
+			.track p { margin: 0; font-size: 12px; line-height: 1.65; }
+			.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 1px; margin-top: 24px; overflow: hidden; border: 1px solid var(--line); border-radius: 11px; background: var(--line); }
+			.fact { min-height: 90px; padding: 15px; background: var(--surface); }
+			.fact strong { display: block; margin-bottom: 7px; font-size: 19px; }
+			.fact span { color: var(--muted); font-size: 11px; line-height: 1.5; }
+			.code-wrap { overflow: hidden; margin: 20px 0; background: var(--code); color: #edf2e8; }
+			.code-label { padding: 10px 15px; border-bottom: 1px solid var(--line); color: var(--accent); font-size: 9px; }
+			pre { overflow-x: auto; margin: 0; padding: 17px 18px; font: 12px/1.7 "DM Mono", monospace; tab-size: 2; }
+			code { font-family: "DM Mono", monospace; }
+			p code, li code { padding: 2px 5px; border-radius: 3px; background: rgba(255,255,255,.08); color: #f3f2f7; font-size: .9em; }
+			.file-list, .steps { display: grid; gap: 11px; margin: 16px 0 0; padding-left: 20px; color: #c1c4d2; font-size: 13px; line-height: 1.7; }
+			.file-list a { text-decoration-color: rgba(246,169,200,.65); text-underline-offset: 3px; }
+			.note { margin-top: 20px; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 0 8px 8px 0; background: var(--surface); }
+			.note p { margin: 0; font-size: 12px; }
+			.closing { padding: 22px 24px; border: 1px solid rgba(246,169,200,.2); border-radius: 8px; background: rgba(246,169,200,.06); }
+			.closing p { margin: 0; }
+			footer { padding: 24px 6vw; border-top: 1px solid var(--line); background: rgba(8, 11, 23, 0.7); color: var(--muted); }
+			.footer-note { margin: 0; font-size: 9px; }
+			@media (max-width: 740px) {
+				.topbar { padding: 0 6vw; }
+				.masthead { padding-right: 7vw; padding-left: 7vw; }
+				.layout { display: block; width: 86vw; padding-top: 38px; }
+				.toc { position: static; margin-bottom: 42px; }
+				.toc ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+				.track-grid { grid-template-columns: 1fr; }
+				.facts { grid-template-columns: 1fr; }
+				.fact { min-height: auto; }
+			}
+			@media print {
+				:root {
+					color-scheme: light;
+					--ink: #18211f;
+					--muted: #59645f;
+					--paper: #fff;
+					--surface: #fff;
+					--white: #fff;
+					--line: #dce1d8;
+					--code: #17201e;
+				}
+				.topbar, .toc { display: none; }
+				body { background: #fff; color: #18211f; }
+				.masthead { padding: 36px 0; background: #17201e !important; color: #f5f6f1; print-color-adjust: exact; }
+				.layout { display: block; width: 100%; padding: 32px 0; }
+				.doc-section { break-inside: avoid; }
+				.code-wrap, .track, .fact, .note, footer { print-color-adjust: exact; }
+				p, .file-list, .steps { color: #3e4944; }
+				p code, li code { background: #e8ece3; color: #29362f; }
+				a { text-decoration: none; }
+			}
+		</style>
+	</head>
+	<body>
+		<nav class="topbar" aria-label="Document navigation">
+			<a href="/">Interactive Worlds</a>
+			<a href="../projects/Scenario-5/index.html">Open Scenario 5 <span aria-hidden="true">↗</span></a>
+		</nav>
+
+		<header class="masthead">
+			<p class="kicker">Project documentation · Element 5</p>
+			<h1>Circuit<br>Club<span>.</span></h1>
+			<p class="dek">A Babylon.js scene study in two contrasting kart circuits: an open alpine grand prix and a compact neon-lit city sprint.</p>
+			
+		</header>
+
+		<main class="layout">
+			<nav class="toc" aria-label="On this page">
+				<p class="toc-title">Contents</p>
+				<ol>
+					<li><a href="#overview">01 · Overview</a></li>
+					<li><a href="#scenes">02 · The circuits</a></li>
+					<li><a href="#construction">03 · Construction</a></li>
+					<li><a href="#interaction">04 · Interaction</a></li>
+					<li><a href="#assets">05 · Assets</a></li>
+					<li><a href="#structure">06 · File guide</a></li>
+					
+				</ol>
+			</nav>
+
+			<article>
+				<section class="doc-section" id="overview">
+					<p class="section-index">01 / Overview</p>
+					<h2>One project, two different race moods.</h2>
+					<p class="lead">Circuit Club presents a pair of small, closed kart circuits in a single interactive 3D experience. The player can switch between both scenes while keeping a shared interface and camera controls.</p>
+					<p>The visual contrast is intentional: the Alpine Grand Prix uses daylight, grassy terrain, pine trees, mountains and a grandstand; Neon City Sprint uses a dark plaza, lit towers, glowing road details and cool night lighting. Both scenes use the same procedural track and kart-building utilities, but supply their own geometry, colors, lighting and environment.</p>
+					<div class="facts" aria-label="Project summary">
+						<div class="fact"><strong>2</strong><span>selectable, independently constructed scenes</span></div>
+						
+						<div class="fact"><strong>4</strong><span>static karts displayed across both scenes</span></div>
+					</div>
+				</section>
+
+				<section class="doc-section" id="scenes">
+					<p class="section-index">02 / Scene breakdown</p>
+					<h2>Two circuits, two environments.</h2>
+					<div class="track-grid">
+						<section class="track" aria-labelledby="alpine-title">
+							<p class="track-tag">Track 01 · Daylight</p>
+							<h3 id="alpine-title">Alpine Grand Prix</h3>
+							<p>An eight-unit-wide circuit sits on a textured meadow. Pine trees ring the course, five low-poly peaks establish the mountain setting, and a grandstand frames one side. Warm sunlight, pale curbs and orange lane marks keep the track readable against the green environment.</p>
+						</section>
+						<section class="track" aria-labelledby="neon-title">
+							<p class="track-tag">Track 02 · Night</p>
+							<h3 id="neon-title">Neon City Sprint</h3>
+							<p>A tighter seven-unit-wide street circuit winds through a midnight plaza. Ten towers use individually colored window grids and signs; six streetlights add blue accents. Cyan curbs and magenta lane marks glow against the dark road.</p>
+						</section>
+					</div>
+					<p>Each scene contains two stationary display karts positioned at different points on its track. Their bodywork color distinguishes the pair and gives scale to the environment. The current implementation is a visual scene selector, not a driving game: there is no vehicle movement, lap timing, collision system or race AI.</p>
+				</section>
+
+				<section class="doc-section" id="construction">
+					<p class="section-index">03 / How it is constructed</p>
+					<h2>Reusable geometry, authored per scene.</h2>
+					<h3>Track path and road</h3>
+					<p><a href="../projects/Scenario-5/trackUtils.ts"><code>trackUtils.ts</code></a> turns a list of 2D anchor coordinates into a smooth closed path. Each anchor segment is interpolated with a Catmull–Rom cubic using its previous and next neighbors. Twelve samples per segment produce 120 points for the ten-anchor alpine layout and 168 for the fourteen-anchor city layout.</p>
+					<div class="code-wrap">
+						<div class="code-label">trackUtils.ts · Catmull–Rom interpolation</div>
+						<pre><code>const interpolate = (axis: 0 | 1) =&gt;
+	0.5 * (
+		2 * start[axis] +
+		(-previous[axis] + end[axis]) * t +
+		(2 * previous[axis] - 5 * start[axis] +
+			4 * end[axis] - next[axis]) * t2 +
+		(-previous[axis] + 3 * start[axis] -
+			3 * end[axis] + next[axis]) * t3
+	);</code></pre>
+					</div>
+					<p>The track mesh is built as a ribbon. At every path point, the code estimates a tangent from neighboring samples, rotates that direction to find the side vector, and offsets paired vertices by half the requested road width. Consecutive vertex pairs become triangles. A textured asphalt material sits beneath tube-shaped curbs, short center-line boxes and a segmented start marker.</p>
+					<h3>Scene composition</h3>
+					<p>Each <code>createStartScene</code> function owns its scene-specific setup: clear color, ArcRotateCamera, directional and hemispheric lights, terrain, track anchor points, scenery and kart placement. The alpine helper functions construct layered conifer trees, mountain peaks with snow caps, and seating rows. The city helpers create tower boxes, repeated window meshes, glowing signs and streetlights.</p>
+					<h3>Kart model</h3>
+					<p><code>createKart</code> assembles each kart from Babylon.js primitives under a <code>TransformNode</code>. A body and nose share a colored material; a dark seat and four cylinders complete the model. Parenting the meshes to one root makes the kart's initial position and heading straightforward to set from the track path.</p>
+				</section>
+
+				<section class="doc-section" id="interaction">
+					<p class="section-index">04 / Interaction and control flow</p>
+					<h2>The selector swaps complete scenes.</h2>
+					<p><a href="../projects/Scenario-5/index.ts"><code>index.ts</code></a> creates one Babylon engine and initializes both scene builders. The two track buttons call <code>selectTrack</code>, which detaches camera controls from the old active camera, updates the active scene index, attaches the new camera, and synchronizes the selected track name, description and <code>aria-pressed</code> state.</p>
+					<div class="code-wrap">
+						<div class="code-label">index.ts · active scene render loop</div>
+						<pre><code>trackButtons.forEach((button, index) =&gt; {
+	button.addEventListener("click", () =&gt; selectTrack(index));
+});
+
+selectTrack(0);
+engine.runRenderLoop(() =&gt; scenes[activeIndex]!.render());</code></pre>
+					</div>
+					<p>The active ArcRotateCamera supports orbiting and zooming around the circuit. The canvas resizes with the browser window. The interface also supplies a home link, responsive layouts and visible keyboard focus for the track buttons.</p>
+				</section>
+
+				<section class="doc-section" id="assets">
+					<p class="section-index">05 / Assets and attribution</p>
+					<h2>Local textures, procedural models.</h2>
+					<p>Trackside architecture, trees, mountains, karts, road markings and lighting fixtures are assembled from Babylon.js mesh primitives in code. The scene builders loads one local image textures:</p>
+					<ul class="file-list">
+						<li><a href="../projects/Scenario-5/assets/Grass.png"><code>assets/Grass.png</code></a> is applied to the Alpine meadow.</li>
+						
+					</ul>
+					
+				</section>
+
+				<section class="doc-section" id="structure">
+					<p class="section-index">06 / Source file guide</p>
+					<h2>Where the work lives.</h2>
+					<ul class="file-list">
+						<li><code>index.html</code></a> defines the canvas, title, track-selection controls and accessible live summary.</li>
+						<li><code>index.ts</code></a> creates the engine, initializes scenes, wires selection and starts rendering.</li>
+						<li><code>trackUtils.ts</code></a> contains the shared spline, ribbon track, road-detail and kart construction utilities.</li>
+						<li><code>scene1/createStartScene.ts</code></a> builds the Alpine Grand Prix scene.</li>
+						<li><code>scene2/createStartScene.ts</code></a> builds the Neon City Sprint scene.</li>
+						<li><code>main.css</code></a> styles the full-screen canvas, overlaid controls and small-screen layout.</li>
+						<li><code>interfaces.d.ts</code></a> defines the shared scene-and-camera return type.</li>
+					</ul>
+				</section>
+
+		
+			</article>
+		</main>
+
+		<footer><p class="footer-note">Circuit Club · Scenario 5 · Andrew Forrest</p></footer>
+	</body>
+</html>

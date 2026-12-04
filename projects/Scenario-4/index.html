@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10180f">
+    <title>Winter settings</title>
+    <link rel="stylesheet" href="./main.css">
+  </head>
+  <body>
+    <main class="scene">
+      <a class="home-link" href="/" aria-label="Return to the home page">← Home</a>
+      <header class="scene-heading">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> SCENARIO · 4</p>
+        <h1>Winter settings<span>.</span></h1>
+      </header>
+
+      <section class="settings-card" aria-labelledby="settings-title">
+        <p class="card-eyebrow">SOUND &amp; APPEARANCE</p>
+        <h2 id="settings-title" class="visually-hidden">Winter settings</h2>
+
+        <div class="setting-section volume-section">
+          <div class="setting-heading">
+            <label for="volume">Volume</label>
+            <output id="volume-value" for="volume">65%</output>
+          </div>
+          <input id="volume" type="range" min="0" max="100" value="65" aria-label="Music volume">
+        </div>
+
+        <div class="setting-section music-section">
+          <p class="setting-label">Holiday music</p>
+          <div class="music-row">
+            <div class="track">
+              <span class="music-icon" aria-hidden="true">♫</span>
+              <div>
+                <p class="track-title">Christmas.mp3</p>
+                <p class="track-subtitle">Holiday soundtrack</p>
+              </div>
+            </div>
+            <button id="music-toggle" class="pill-button music-button" type="button" aria-pressed="false">
+              <span id="music-icon" aria-hidden="true">▶</span>
+              <span id="music-button-label">Play music</span>
+            </button>
+          </div>
+          <p id="music-status" class="status" role="status" aria-live="polite">Music paused.</p>
+          <audio id="holiday-music" src="./assets/Sound/Christmas.mp3" loop preload="metadata"></audio>
+        </div>
+
+        <div class="setting-section theme-section">
+          <span class="setting-label">Scene theme</span>
+          <button id="theme-toggle" class="pill-button theme-button" type="button">
+            <span class="theme-swatch" aria-hidden="true"></span>
+            <span id="theme-button-label">Change theme</span>
+          </button>
+        </div>
+      </section>
+
+      
+    </main>
+    <script type="module" src="./settings.ts"></script>
+  </body>
+</html>

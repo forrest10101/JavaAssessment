@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10151b">
+    <title>Circuit Club · Scenario 5</title>
+    <link rel="stylesheet" href="./main.css">
+  </head>
+  <body>
+    <main class="scene">
+      <canvas id="renderCanvas" aria-label="Interactive 3D race track"></canvas>
+      <a class="home-link" href="/" aria-label="Return to the home page">← Home</a>
+
+      <header class="scene-heading">
+        <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> SCENARIO · 5</p>
+        <h1>Circuit club<span>.</span></h1>
+       
+      </header>
+
+      <section class="track-card" aria-labelledby="track-card-title">
+        <p class="card-eyebrow">CHOOSE YOUR CIRCUIT</p>
+        <h2 id="track-card-title" class="visually-hidden">Race track selection</h2>
+        <div class="track-buttons" role="group" aria-label="Choose a race track">
+          <button id="track-alpine" class="track-button" type="button" aria-pressed="true">
+            <span class="track-number">01</span>
+            <span class="track-button-name">Alpine Grand Prix</span>
+            <span class="track-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button id="track-neon" class="track-button" type="button" aria-pressed="false">
+            <span class="track-number">02</span>
+            <span class="track-button-name">Neon City Sprint</span>
+            <span class="track-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <div class="track-summary" aria-live="polite">
+          <p id="track-name" class="track-name">Alpine Grand Prix</p>
+          <p id="track-description" class="track-description">A fast, open circuit through the pines.</p>
+        </div>
+      </section>
+
+      
+    </main>
+    <script type="module" src="./index.ts"></script>
+  </body>
+</html>

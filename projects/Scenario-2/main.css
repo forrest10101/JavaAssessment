@@ -1,0 +1,161 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+:root {
+  color-scheme: dark;
+  font-family: "Manrope", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #211722;
+  color: #fff7ec;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.home-link {
+  position: fixed;
+  z-index: 3;
+  top: clamp(20px, 4vh, 36px);
+  right: clamp(20px, 4vw, 36px);
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 17px;
+  border: 1px solid rgba(255, 192, 120, 0.32);
+  border-radius: 999px;
+  background: rgba(36, 25, 27, 0.72);
+  color: #fff7ec;
+  font: 500 11px "DM Mono", monospace;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  backdrop-filter: blur(12px);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.home-link:hover {
+  border-color: #ffc078;
+  background: rgba(255, 192, 120, 0.12);
+}
+
+.home-link:focus-visible {
+  outline: 2px solid #ffc078;
+  outline-offset: 4px;
+}
+
+html,
+body {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 68% 52%, rgba(147, 75, 58, 0.3), transparent 56%),
+    #211722;
+}
+
+#renderCanvas {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  outline: none;
+  touch-action: none;
+}
+
+.scene-heading {
+  position: absolute;
+  z-index: 1;
+  top: clamp(32px, 7.5vh, 76px);
+  left: clamp(28px, 7.3vw, 112px);
+  pointer-events: none;
+}
+
+.eyebrow {
+  font-family: "DM Mono", monospace;
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+}
+
+.scene-heading .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 19px;
+  color: #e2b89e;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f5bb70;
+  box-shadow: 0 0 13px rgba(245, 187, 112, 0.7);
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(56px, 8vw, 104px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.085em;
+}
+
+h1 span {
+  color: #ffc078;
+}
+
+#wind-toggle {
+  position: absolute;
+  z-index: 1;
+  right: clamp(24px, 5vw, 72px);
+  bottom: clamp(24px, 5vh, 48px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 17px;
+  border: 1px solid rgba(255, 230, 199, 0.27);
+  border-radius: 999px;
+  background: rgba(36, 25, 27, 0.58);
+  color: #fff3e4;
+  font: 500 11px "DM Mono", monospace;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+}
+
+#wind-toggle:hover,
+#wind-toggle[aria-pressed="true"] {
+  border-color: rgba(255, 192, 120, 0.8);
+  background: rgba(83, 49, 39, 0.72);
+}
+
+#wind-toggle:focus-visible {
+  outline: 2px solid #ffc078;
+  outline-offset: 4px;
+}
+
+.wind-icon {
+  color: #ffc078;
+  font: 700 20px "Manrope", sans-serif;
+}
+
+@media (max-width: 680px) {
+  .scene-heading {
+    top: 34px;
+    left: 26px;
+  }
+
+  h1 {
+    font-size: 66px;
+  }
+}
