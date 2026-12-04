@@ -1,0 +1,55 @@
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Bundle site for browsers
+        run: |
+          bun build --target browser --root . --outdir dist \
+            index.html document.html \
+            projects/Scenario-1/index.html \
+            projects/Scenario-2/index.html \
+            projects/Scenario-3/index.html \
+            projects/Scenario-4/index.html \
+            projects/Scenario-5/index.html
+      - name: Copy scene assets
+        run: |
+          for scenario in projects/Scenario-*; do
+            if [ -d "$scenario/assets" ]; then
+              mkdir -p "dist/$scenario"
+              cp -R "$scenario/assets" "dist/$scenario/"
+            fi
+          done
+          cp projects/Scenario-3/HavokPhysics.wasm dist/projects/Scenario-3/
+          cp projects/Scenario-5/index.ts projects/Scenario-5/trackUtils.ts dist/projects/Scenario-5/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
