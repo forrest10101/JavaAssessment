@@ -143,8 +143,8 @@
 	</head>
 	<body>
 		<nav class="topbar" aria-label="Document navigation">
-			<a href="/">Interactive Worlds</a>
-			<a href="../projects/Scenario-5/index.html">Open Scenario 5 <span aria-hidden="true">↗</span></a>
+			<a href="index.html">Interactive Worlds</a>
+			<a href="projects/Scenario-5/index.html">Open Scenario 5 <span aria-hidden="true">↗</span></a>
 		</nav>
 
 		<header class="masthead">
@@ -203,7 +203,7 @@
 					<p class="section-index">03 / How it is constructed</p>
 					<h2>Reusable geometry, authored per scene.</h2>
 					<h3>Track path and road</h3>
-					<p><a href="../projects/Scenario-5/trackUtils.ts"><code>trackUtils.ts</code></a> turns a list of 2D anchor coordinates into a smooth closed path. Each anchor segment is interpolated with a Catmull–Rom cubic using its previous and next neighbors. Twelve samples per segment produce 120 points for the ten-anchor alpine layout and 168 for the fourteen-anchor city layout.</p>
+					<p><a href="projects/Scenario-5/trackUtils.ts"><code>trackUtils.ts</code></a> turns a list of 2D anchor coordinates into a smooth closed path. Each anchor segment is interpolated with a Catmull–Rom cubic using its previous and next neighbors. Twelve samples per segment produce 120 points for the ten-anchor alpine layout and 168 for the fourteen-anchor city layout.</p>
 					<div class="code-wrap">
 						<div class="code-label">trackUtils.ts · Catmull–Rom interpolation</div>
 						<pre><code>const interpolate = (axis: 0 | 1) =&gt;
@@ -226,7 +226,7 @@
 				<section class="doc-section" id="interaction">
 					<p class="section-index">04 / Interaction and control flow</p>
 					<h2>The selector swaps complete scenes.</h2>
-					<p><a href="../projects/Scenario-5/index.ts"><code>index.ts</code></a> creates one Babylon engine and initializes both scene builders. The two track buttons call <code>selectTrack</code>, which detaches camera controls from the old active camera, updates the active scene index, attaches the new camera, and synchronizes the selected track name, description and <code>aria-pressed</code> state.</p>
+					<p><a href="projects/Scenario-5/index.ts"><code>index.ts</code></a> creates one Babylon engine and initializes both scene builders. The two track buttons call <code>selectTrack</code>, which detaches camera controls from the old active camera, updates the active scene index, attaches the new camera, and synchronizes the selected track name, description and <code>aria-pressed</code> state.</p>
 					<div class="code-wrap">
 						<div class="code-label">index.ts · active scene render loop</div>
 						<pre><code>trackButtons.forEach((button, index) =&gt; {
@@ -244,7 +244,7 @@ engine.runRenderLoop(() =&gt; scenes[activeIndex]!.render());</code></pre>
 					<h2>Local textures, procedural models.</h2>
 					<p>Trackside architecture, trees, mountains, karts, road markings and lighting fixtures are assembled from Babylon.js mesh primitives in code. The scene builders loads one local image textures:</p>
 					<ul class="file-list">
-						<li><a href="../projects/Scenario-5/assets/Grass.png"><code>assets/Grass.png</code></a> is applied to the Alpine meadow.</li>
+						<li><a href="projects/Scenario-5/assets/Grass.png"><code>assets/Grass.png</code></a> is applied to the Alpine meadow.</li>
 						
 					</ul>
 					
